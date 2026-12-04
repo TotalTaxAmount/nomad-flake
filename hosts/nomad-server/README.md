@@ -1,0 +1,1 @@
+The LXC configuration is included. Add your SSH public key before building the template. Set static IP 10.1.10.219 and the correct gateway in Proxmox; enable nesting and use an unprivileged container. For an existing NixOS LXC, retain its stateVersion and any existing user settings. Do not import a VM hardware configuration here.
