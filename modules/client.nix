@@ -37,6 +37,7 @@
 
   users.groups.compute.gid = 2000;
   users.users.compute = {
+    openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDiTUrfaLhqJw7FQuaChPlaf2bxeWet1m9IS6uZW1m0T openpgp:0xC1672829" ];
     isNormalUser = true;
     uid = 2000;
     group = "compute";
