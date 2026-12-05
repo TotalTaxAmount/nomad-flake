@@ -1,7 +1,7 @@
 { pkgs, cluster, ... }:
 {
   services.nomad = {
-    enableDocker = false;
+    enableDocker = true;
     dropPrivileges = false;
     extraPackages = [ pkgs.cni-plugins ];
     # HCL avoids ambiguity around JSON encoding of named host_volume blocks.
@@ -26,7 +26,7 @@
         node_pool = "default";
         node_class = "compute";
         cni_path = "${pkgs.cni-plugins}/bin";
-        options."driver.allowlist" = "exec";
+        options."driver.allowlist" = "exec,docker";
         reserved = {
           cores = "0-3";
           memory = 4096;
@@ -34,6 +34,26 @@
       };
     };
   };
+
+  # Docker is used by the Nomad Docker driver. The local registry is plain
+  # HTTP on the private LAN, so the daemon must explicitly trust it.
+  virtualisation.docker = {
+    enable = true;
+    daemon.settings = {
+      insecure-registries = [ "10.1.10.111:5000" ];
+    };
+  };
+
+  services.dockerRegistry = {
+    enable = true;
+    listenAddress = "10.1.10.111";
+    port = 5000;
+    storagePath = "/data/registry";
+    openFirewall = true;
+    enableDelete = true;
+  };
+
+  users.users.docker-registry.extraGroups = [ "compute" ];
 
   users.groups.compute.gid = 2000;
   users.users.compute = {
@@ -46,7 +66,10 @@
   };
 
   # If /data is a separate filesystem, configure that mount in the host module.
-  systemd.tmpfiles.rules = [ "d /data 2770 compute compute - -" ];
+  systemd.tmpfiles.rules = [
+    "d /data 2770 compute compute - -"
+    "d /data/registry 0750 docker-registry compute - -"
+  ];
   systemd.services.nomad.unitConfig.RequiresMountsFor = [ "/data" ];
   systemd.services.nomad.after = [ "systemd-tmpfiles-setup.service" ];
   systemd.services.nomad.serviceConfig.Delegate = true;
