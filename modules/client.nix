@@ -28,7 +28,6 @@
         cni_path = "${pkgs.cni-plugins}/bin";
         options."driver.allowlist" = "exec,docker";
         reserved = {
-          cores = "0-3";
           memory = 4096;
         };
       };
